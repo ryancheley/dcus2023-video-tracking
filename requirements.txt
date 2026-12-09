@@ -35,7 +35,7 @@ httpx==0.29.0
     # via datasette
 hupper==1.12.1
     # via datasette
-idna==3.20
+idna==3.21
     # via
     #   anyio
     #   httpx
@@ -70,5 +70,5 @@ typing-extensions==4.16.0
     #   flexparser
 uvicorn==0.55.0
     # via datasette
-yt-dlp==2026.11.23
+yt-dlp==2026.12.6
     # via dcus2023-video-tracking (pyproject.toml)

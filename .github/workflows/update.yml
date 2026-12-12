@@ -29,10 +29,10 @@ jobs:
       uses: astral-sh/setup-uv@v10.4.2
 
     - name: Install dependencies
-      run: uv pip install --system -r requirements.txt
+      run: uv sync --locked
 
     - name: Run Python script to generate SQLite database
-      run: python program.py
+      run: uv run python program.py
 
     - name: Commit and push if it changed
       run: |-

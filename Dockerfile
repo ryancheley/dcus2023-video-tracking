@@ -1,21 +1,15 @@
 # Build stage
 FROM python:3.15-slim AS builder
 
+COPY --from=ghcr.io/astral-sh/uv:0.13.8 /uv /bin/uv
+
 WORKDIR /app
 
-# Install build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    gcc \
-    curl \
-    wget \
-    && rm -rf /var/lib/apt/lists/*
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 
-# Copy project files
-COPY pyproject.toml requirements.txt* ./
-
-# Install dependencies
-RUN pip install --user --no-cache-dir -r requirements.txt 2>/dev/null || \
-    pip install --user --no-cache-dir -e .
+# Install locked dependencies into /app/.venv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked --no-dev
 
 # Production stage
 FROM python:3.15-slim
@@ -28,8 +22,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy Python packages from builder to app directory
-COPY --from=builder /root/.local /app/.local
+# Copy the virtual environment from builder
+COPY --from=builder /app/.venv /app/.venv
 
 # Copy application code and database
 COPY program.py views.db* /app/
@@ -38,9 +32,8 @@ RUN mkdir -p /app/data && \
     useradd -m appuser && \
     chown -R appuser:appuser /app
 
-# Update PATH and PYTHONPATH to use installed packages
-ENV PATH=/app/.local/bin:$PATH
-ENV PYTHONPATH=/app/.local/lib/python3.15/site-packages:$PYTHONPATH
+# Use the virtual environment
+ENV PATH=/app/.venv/bin:$PATH
 ENV PYTHONUNBUFFERED=1
 
 # Switch to non-root user
@@ -54,4 +47,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8001/')"
 
 # Start datasette
-CMD ["/app/.local/bin/datasette", "/app/data/views.db", "-h", "0.0.0.0", "-p", "8001"]
+CMD ["datasette", "/app/data/views.db", "-h", "0.0.0.0", "-p", "8001"]

@@ -20,19 +20,19 @@ view counts change over time. The data is browsable with
 Install dependencies (with [`uv`](https://github.com/astral-sh/uv)):
 
 ```bash
-uv pip install -r requirements.txt
+uv sync
 ```
 
 Collect a snapshot into `views.db`:
 
 ```bash
-python program.py
+uv run python program.py
 ```
 
 Browse the data:
 
 ```bash
-datasette views.db
+uv run datasette views.db
 ```
 
 ## How it works
@@ -47,13 +47,14 @@ datasette views.db
 
 ## Dependencies
 
-Defined in `pyproject.toml`, compiled to `requirements.txt` with `uv`:
+Defined in `pyproject.toml` and locked in `uv.lock`. After changing
+`pyproject.toml`, update the lock file:
 
 ```bash
-uv pip compile pyproject.toml -o requirements.txt
+uv lock
 ```
 
-Dependabot checks for pip and GitHub Actions updates weekly.
+Dependabot checks for uv and GitHub Actions updates weekly.
 
 ## License
 
